@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Дроби — тренажёр (пицца и шоколадка)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fffef6; --card:#ffffff; --accent:#ff6b00; --muted:#5b6b6b;
+      --panel-shadow: 0 6px 20px rgba(2,6,23,0.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#fffaf0 0%,var(--bg) 100%);
+      font-family: "Baloo 2", "Comic Sans MS", Arial, sans-serif;
+      color:#173642;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{padding:18px;background:var(--card);box-shadow:var(--panel-shadow);display:flex;align-items:center;gap:12px}
+    header h1{margin:0;font-size:20px}
+    .container{max-width:1100px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:320px 1fr;gap:16px}
+    .panel{background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--panel-shadow)}
+    .nav-button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-weight:700}
+    .nav-button.active{background:#fff3e6;color:var(--accent);}
+    .top-tab{display:inline-block;padding:8px 12px;border-radius:10px;cursor:pointer;margin-right:8px;background:transparent;color:var(--muted);font-weight:700}
+    .top-tab.active{background:var(--accent);color:#fff}
+    label{display:block;font-size:14px;margin-top:10px;color:var(--muted)}
+    select,input[type="text"],input[type="color"],textarea,button{font-size:14px;padding:8px;border-radius:10px;border:1px solid #f0e7dd}
+    button {background:var(--accent);color:#fff;border:0;padding:8px 12px;cursor:pointer;border-radius:10px}
+    .btn-ghost{background:transparent;border:1px solid #ffe8d5;color:var(--accent);padding:7px 10px}
+    .svg-wrap{display:flex;align-items:center;justify-content:center}
+    .area{padding:10px;border-radius:10px;background:#fffaf6;border:1px solid #fff0e0}
+    .small-muted{font-size:13px;color:#9aa2a2;margin-top:8px}
+    .choice{border:1px solid #f4e8df;padding:8px;border-radius:10px;background:#fff;cursor:pointer}
+    .choice.selected{outline:4px solid rgba(255,107,0,0.12)}
+    .grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .result{padding:10px;border-radius:10px;background:#f0fff5;border:1px solid #e6f8ee;margin-top:8px}
+    .hidden{display:none}
+    pre{white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <header class="panel">
+    <h1>Дроби — тренажёр</h1>
+    <div class="small-muted">Пицца и шоколадка — удобный тренажёр для детей.</div>
+  </header>
+
+  <div class="container">
+    <aside class="panel" id="sidebar">
+      <div style="font-weight:800">Навигация</div>
+      <div style="margin-top:10px">
+        <button id="navExplain" class="nav-button active">1. Объяснение</button>
+        <button id="navExamples" class="nav-button">2. Примеры</button>
+        <button id="navQuiz" class="nav-button">3. Проверка</button>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #fff1e6" />
+
+      <label>Тип рисунка по умолчанию</label>
+      <select id="defaultImgType"><option value="pizza">Пицца</option><option value="chocolate">Шоколадка</option></select>
+
+      <label>Цвет выделения</label>
+      <input id="fillColor" type="color" value="#ffb020" />
+
+      <label>Размер SVG (px)</label>
+      <input id="svgSize" type="text" value="300" />
+
+      <div class="small-muted" style="margin-top:10px">Знаменатели: от 2 до 10. При проблемах — Ctrl+F5.</div>
+    </aside>
+
+    <main class="panel">
+      <div id="topTabs" style="margin-bottom:12px">
+        <span id="tabExplain" class="top-tab active">1. Объяснение</span>
+        <span id="tabExamples" class="top-tab">2. Примеры</span>
+        <span id="tabQuiz" class="top-tab">3. Проверка</span>
+      </div>
+
+      <!-- SECTION 1 -->
+      <section id="sectionExplain">
+        <div class="area">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div>
+              <label>Выберите дробь (числитель 1–3)</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="numSelect"><option>1</option><option>2</option><option>3</option></select>
+                <span style="font-size:22px">/</span>
+                <select id="denSelect"></select>
+                <button id="explainBtn">Показать</button>
+              </div>
+              <div class="small-muted">Знаменатель: 2…10.</div>
+            </div>
+
+            <div style="margin-left:auto">
+              <label>Вид изображения</label>
+              <select id="explainImgType"><option value="pizza">Пицца</option><option value="chocolate">Шоколадка</option></select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:14px;margin-top:12px;align-items:flex-start">
+            <div id="explainSvg" class="svg-wrap" style="width:320px;height:320px"></div>
+            <div style="flex:1">
+              <div id="explainText" class="area">Нажмите «Показать», чтобы увидеть объяснение и картинку.</div>
+              <div style="margin-top:8px"><button id="showVariants" class="btn-ghost">Показать варианты объяснений</button></div>
+              <div id="variants" style="margin-top:10px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sectionExamples" class="hidden">
+        <div class="area">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div>
+              <label>Генерировать случайный пример</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button id="genExample">Сгенерировать</button>
+              </div>
+              <div class="small-muted" style="margin-top:6px">Кнопка создаёт случайную дробь (числитель 1–3, знаменатель 2–10).</div>
+            </div>
+
+            <div style="margin-left:auto">
+              <label>Тип рисунка</label>
+              <select id="exampleImgType"><option value="pizza">Пицца</option><option value="chocolate">Шоколадка</option></select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:14px;margin-top:12px">
+            <div id="exampleSvg" class="svg-wrap" style="width:360px;height:360px"></div>
+            <div style="flex:1">
+              <div id="exampleQuestion"><strong>Нажмите «Сгенерировать»</strong></div>
+              <label style="margin-top:8px">Ваш ответ (a/b)</label>
+              <input id="exampleAnswer" placeholder="например 1/3" />
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button id="checkExample">Проверить</button>
+                <button id="nextExample" class="btn-ghost">Ещё пример</button>
+              </div>
+              <div id="exampleFeedback" class="result" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sectionQuiz" class="hidden">
+        <div class="area">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+            <div><strong>Тест — 10 заданий</strong><div class="small-muted">1–5: по картинке — назвать дробь. 6–10: выбрать картинку для дроби.</div></div>
+            <div style="margin-top:8px"><button id="startQuiz">Начать тест</button> <button id="resetQuiz" class="btn-ghost">Сброс</button></div>
+          </div>
+
+          <div id="quizArea" class="hidden" style="margin-top:12px">
+            <div class="small-muted">Вопрос <span id="qIndex">0</span> из 10</div>
+            <div id="quizBlock" style="margin-top:8px"></div>
+
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button id="submitAnswer">Ответить</button>
+              <button id="skipAnswer" class="btn-ghost">Пропустить</button>
+              <div style="margin-left:auto" class="small-muted">Правильных: <span id="correctCount">0</span></div>
+            </div>
+
+            <div id="quizFeedback" style="margin-top:8px"></div>
+          </div>
+
+          <div id="quizResult" class="hidden" style="margin-top:12px">
+            <div class="result"><strong>Результат:</strong> правильных — <span id="finalScore">0</span> из 10.</div>
+            <div id="mistakes" style="margin-top:10px"></div>
+            <div style="margin-top:12px"><button id="retake" class="btn-ghost">Пройти снова</button></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+    const $ = id => document.getElementById(id);
+    function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+    function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b]} return a; }
+    function parseFrac(s){ if(!s) return null; const m = String(s).trim().match(/^(\d+)\s*\/\s*(\d+)$/); if(!m) return null; const n=+m[1], d=+m[2]; if(d===0) return null; return {n,d}; }
+    function eqFrac(a,b){ if(!a||!b) return false; return a.n * b.d === b.n * a.d; }
+    // Russian plural
+    function rusPlural(num, forms){
+      num = Math.abs(num) % 100;
+      const n1 = num % 10;
+      if(num > 10 && num < 20) return forms[2];
+      if(n1 > 1 && n1 < 5) return forms[1];
+      if(n1 === 1) return forms[0];
+      return forms[2];
+    }
+
+    // populate denominators 2..10
+    const denSelect = $('denSelect');
+    denSelect.innerHTML = '';
+    for(let d=2; d<=10; d++){
+      const opt = document.createElement('option'); opt.value = d; opt.textContent = d; denSelect.appendChild(opt);
+    }
+    denSelect.value = '2';
+
+    // SVG helpers
+    function svgEl(w,h){ const ns="http://www.w3.org/2000/svg"; const s=document.createElementNS(ns,'svg'); s.setAttribute('width',w); s.setAttribute('height',h); s.setAttribute('viewBox',`0 0 ${w} ${h}`); return s; }
+
+    // Updated drawPizza with stronger dividing lines
+    function drawPizza(w,h,den,num, highlightColor, showLabel){
+      const s = svgEl(w,h);
+      const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 8;
+      const start = -Math.PI/2;
+
+      // crust
+      const crust = document.createElementNS(s.namespaceURI,'circle');
+      crust.setAttribute('cx',cx); crust.setAttribute('cy',cy); crust.setAttribute('r',r+6);
+      crust.setAttribute('fill','#E9C39A');
+      crust.setAttribute('stroke','#c79f78');
+      crust.setAttribute('stroke-width','2.5');
+      s.appendChild(crust);
+
+      // base
+      const base = document.createElementNS(s.namespaceURI,'circle');
+      base.setAttribute('cx',cx); base.setAttribute('cy',cy); base.setAttribute('r',r);
+      base.setAttribute('fill','#FFD99B');
+      base.setAttribute('stroke','#e0b77a');
+      base.setAttribute('stroke-width','1.5');
+      s.appendChild(base);
+
+      // slices with darker borders
+      for(let i=0;i<den;i++){
+        const a1 = start + (i/den)*2*Math.PI;
+        const a2 = start + ((i+1)/den)*2*Math.PI;
+        const x1 = cx + r*Math.cos(a1), y1 = cy + r*Math.sin(a1);
+        const x2 = cx + r*Math.cos(a2), y2 = cy + r*Math.sin(a2);
+        const path = document.createElementNS(s.namespaceURI,'path');
+        const large = Math.abs(a2-a1) > Math.PI ? 1 : 0;
+        const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', i < num ? highlightColor : '#FFD99B');
+        path.setAttribute('stroke','#a46a2d');
+        path.setAttribute('stroke-width','2');
+        path.setAttribute('stroke-linejoin','round');
+        s.appendChild(path);
+      }
+
+      // strong radial divider lines
+      for(let i=0;i<den;i++){
+        const a = start + (i/den)*2*Math.PI;
+        const x = cx + r*Math.cos(a), y = cy + r*Math.sin(a);
+        const line = document.createElementNS(s.namespaceURI,'line');
+        line.setAttribute('x1', cx);
+        line.setAttribute('y1', cy);
+        line.setAttribute('x2', x);
+        line.setAttribute('y2', y);
+        line.setAttribute('stroke', '#8a4e20');
+        line.setAttribute('stroke-width', '3');
+        line.setAttribute('stroke-linecap', 'round');
+        s.appendChild(line);
+      }
+
+      // toppings
+      for(let i=0;i<den;i++){
+        const a1 = start + (i/den)*2*Math.PI;
+        const a2 = start + ((i+1)/den)*2*Math.PI;
+        const midAngle = (a1 + a2)/2;
+        const tx = cx + (r*0.5) * Math.cos(midAngle);
+        const ty = cy + (r*0.5) * Math.sin(midAngle);
+        for(let t=0;t<2;t++){
+          const top = document.createElementNS(s.namespaceURI,'circle');
+          const offset = (t-0.5)*6;
+          top.setAttribute('cx', tx + offset * Math.cos(midAngle + 0.3));
+          top.setAttribute('cy', ty + offset * Math.sin(midAngle + 0.3));
+          top.setAttribute('r', 4);
+          top.setAttribute('fill', i < num ? '#d14a3a' : '#e0735f');
+          s.appendChild(top);
+        }
+      }
+
+      if(showLabel){
+        const text = document.createElementNS(s.namespaceURI,'text');
+        text.setAttribute('x', cx);
+        text.setAttribute('y', cy + r + 24);
+        text.setAttribute('text-anchor','middle');
+        text.setAttribute('font-size','18');
+        text.setAttribute('fill','#173642');
+        text.textContent = `${num}/${den}`;
+        s.appendChild(text);
+      }
+
+      return s;
+    }
+
+    // Chocolate drawer
+    function drawChocolate(w,h,den,num, highlightColor, showLabel){
+      const s = svgEl(w,h);
+      const pad = 12; const W = w - pad*2, H = h - pad*2;
+      const bg = document.createElementNS(s.namespaceURI,'rect');
+      bg.setAttribute('x', pad); bg.setAttribute('y', pad); bg.setAttribute('width', W); bg.setAttribute('height', H);
+      bg.setAttribute('fill', '#7b4f2f'); bg.setAttribute('rx','8'); s.appendChild(bg);
+      const pieceW = W / den;
+      for(let i=0;i<den;i++){
+        const x = pad + i*pieceW;
+        const piece = document.createElementNS(s.namespaceURI,'rect');
+        piece.setAttribute('x', x + 4); piece.setAttribute('y', pad + 6); piece.setAttribute('width', pieceW - 8); piece.setAttribute('height', H - 12);
+        piece.setAttribute('rx','4');
+        piece.setAttribute('fill', i < num ? highlightColor : '#8b5a3c');
+        piece.setAttribute('stroke', '#6b4429'); piece.setAttribute('stroke-width','1');
+        s.appendChild(piece);
+        const groove = document.createElementNS(s.namespaceURI,'rect');
+        groove.setAttribute('x', x + pieceW/2 - 1); groove.setAttribute('y', pad + 8); groove.setAttribute('width', 2); groove.setAttribute('height', H - 16);
+        groove.setAttribute('fill', 'rgba(0,0,0,0.06)'); s.appendChild(groove);
+      }
+      if(showLabel){
+        const t = document.createElementNS(s.namespaceURI,'text');
+        t.setAttribute('x', w/2); t.setAttribute('y', h - 6); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','18'); t.setAttribute('fill','#173642');
+        t.textContent = `${num}/${den}`;
+        s.appendChild(t);
+      }
+      return s;
+    }
+
+    function render(container, type, den, num, color, size, showLabel=true){
+      clear(container);
+      size = parseInt(size) || 300;
+      container.style.width = size + 'px';
+      container.style.height = size + 'px';
+      let svg;
+      if(type === 'pizza') svg = drawPizza(size, size, den, num, color, showLabel);
+      else svg = drawChocolate(size, size, den, num, color, showLabel);
+      container.appendChild(svg);
+      container.dataset.current = JSON.stringify({n:num,d:den,type:type});
+    }
+
+    // Section 1
+    const explainSvg = $('explainSvg'), explainText = $('explainText'), variantsDiv = $('variants');
+    $('explainBtn').addEventListener('click', ()=>{
+      const n = +$('numSelect').value, d = +$('denSelect').value, type = $('explainImgType').value;
+      render(explainSvg, type, d, n, $('fillColor').value, $('svgSize').value, true);
+      const wholeName = (type === 'pizza') ? 'пицца' : 'шоколадка';
+      const pfD = rusPlural(d, ['часть','части','частей']);
+      const pfN = rusPlural(n, ['часть','части','частей']);
+      explainText.innerHTML = `<strong>Дробь ${n}/${d}</strong><br>
+        Числитель (${n}) — сколько частей взяли. Знаменатель (${d}) — на сколько частей разделили целое.<br><br>
+        Пример: 1 ${wholeName} поделена на ${d} ${pfD}, взяли ${n} ${pfN}.`;
+      clear(variantsDiv);
+    });
+
+    $('showVariants').addEventListener('click', ()=>{
+      clear(variantsDiv);
+      const n = +$('numSelect').value;
+      const type = $('explainImgType').value;
+      const wholeName = (type === 'pizza') ? 'пицца' : 'шоколадка';
+      for(let d=2; d<=6; d++){
+        const pfD = rusPlural(d, ['часть','части','частей']);
+        const pfN = rusPlural(n, ['часть','части','частей']);
+        const box = document.createElement('div'); box.className='area'; box.style.marginTop='8px';
+        box.textContent = `Пример: ${n}/${d} — например, 1 ${wholeName} поделена на ${d} ${pfD}, взяли ${n} ${pfN}.`;
+        variantsDiv.appendChild(box);
+      }
+    });
+
+    // Section 2 (generate only, no inputs for num/den)
+    const exampleSvg = $('exampleSvg'), exampleQuestion = $('exampleQuestion'), exampleFeedback = $('exampleFeedback');
+    function randomFrac(){
+      const n = Math.floor(Math.random()*3)+1; const d = Math.floor(Math.random()*9)+2; return {n: Math.min(n,d-1), d:d};
+    }
+    $('genExample').addEventListener('click', ()=>{
+      const f = randomFrac();
+      const type = $('exampleImgType').value;
+      render(exampleSvg, type, f.d, f.n, $('fillColor').value, $('svgSize').value, false);
+      exampleSvg.dataset.current = JSON.stringify(f);
+      exampleQuestion.innerHTML = `<strong>Какая дробь загадана?</strong>`;
+      exampleFeedback.style.display = 'none';
+      $('exampleAnswer').value = '';
+    });
+    $('checkExample').addEventListener('click', ()=>{
+      const cur = JSON.parse(exampleSvg.dataset.current || null);
+      const ans = parseFrac($('exampleAnswer').value);
+      exampleFeedback.style.display = 'block';
+      if(!cur){ exampleFeedback.innerHTML = 'Сначала нажмите «Сгенерировать». '; return; }
+      if(!ans){ exampleFeedback.innerHTML = 'Введите дробь в формате a/b.'; return; }
+      if(eqFrac(ans, cur)) exampleFeedback.innerHTML = `<strong style="color:green">Правильно!</strong>`;
+      else exampleFeedback.innerHTML = `<strong style="color:red">Неправильно.</strong> Правильный ответ: ${cur.n}/${cur.d}. Объяснение: выделено ${cur.n} из ${cur.d} равных ${rusPlural(cur.d, ['части','частей','частей'])}.`;
+    });
+    $('nextExample').addEventListener('click', ()=> $('genExample').click());
+
+    // Section 3: quiz (10 tasks)
+    let quiz = {questions:[], idx:0, correct:0, answers:[]};
+    function genRandFrac(){ const n=Math.floor(Math.random()*3)+1; const d=Math.floor(Math.random()*9)+2; return {n: Math.min(n,d-1), d:d}; }
+    function makeQuiz(){
+      const qs = [];
+      for(let i=0;i<5;i++){ const f = genRandFrac(); const t = Math.random()<0.6?'pizza':'chocolate'; qs.push({kind:'imgToFrac', frac:f, imgType:t}); }
+      for(let i=0;i<5;i++){
+        const f = genRandFrac(); const t = Math.random()<0.6?'pizza':'chocolate';
+        const choices = []; const correctIdx = Math.floor(Math.random()*4);
+        for(let j=0;j<4;j++){
+          if(j===correctIdx) choices.push(f);
+          else { let r; do { r = genRandFrac(); } while(eqFrac(r,f)); choices.push(r); }
+        }
+        qs.push({kind:'fracToImg', frac:f, imgType:t, choices:choices, correctIdx:correctIdx});
+      }
+      return qs;
+    }
+
+    function startQuiz(){
+      quiz.questions = makeQuiz(); quiz.idx = 0; quiz.correct = 0; quiz.answers = [];
+      $('quizArea').classList.remove('hidden'); $('quizResult').classList.add('hidden'); $('quizFeedback').innerHTML=''; $('correctCount').textContent='0';
+      showQuiz();
+    }
+
+    function showQuiz(){
+      const i = quiz.idx;
+      $('qIndex').textContent = (i+1) + ' / 10';
+      const q = quiz.questions[i];
+      const block = $('quizBlock'); clear(block);
+      if(q.kind === 'imgToFrac'){
+        const title = document.createElement('div'); title.innerHTML = '<strong>Определи дробь по картинке</strong>'; block.appendChild(title);
+        const wrap = document.createElement('div'); wrap.style.width='320px'; wrap.style.height='320px'; block.appendChild(wrap);
+        render(wrap, q.imgType, q.frac.d, q.frac.n, $('fillColor').value, $('svgSize').value, false);
+        const inp = document.createElement('input'); inp.placeholder='Введите дробь, например 1/3'; inp.id='quizInput'; inp.style.marginTop='8px'; block.appendChild(inp);
+      } else {
+        const title = document.createElement('div'); title.innerHTML = `<strong>Выберите картинку для дроби ${q.frac.n}/${q.frac.d}</strong>`; block.appendChild(title);
+        const grid = document.createElement('div'); grid.className='grid-4'; grid.style.marginTop='8px';
+        q.choices.forEach((ch, idx) => {
+          const card = document.createElement('div'); card.className='choice'; card.dataset.idx = idx;
+          card.style.padding = '8px';
+          const imgWrap = document.createElement('div'); imgWrap.style.width='220px'; imgWrap.style.height='160px';
+          render(imgWrap, q.imgType, ch.d, ch.n, $('fillColor').value, 220, false);
+          card.appendChild(imgWrap);
+          card.addEventListener('click', ()=>{ Array.from(grid.children).forEach(c=>c.classList.remove('selected')); card.classList.add('selected'); });
+          grid.appendChild(card);
+        });
+        block.appendChild(grid);
+      }
+    }
+
+    $('startQuiz').addEventListener('click', startQuiz);
+
+    $('submitAnswer').addEventListener('click', ()=>{
+      const q = quiz.questions[quiz.idx];
+      if(!q) return;
+      let user = null, ok = false;
+      if(q.kind === 'imgToFrac'){
+        const pf = parseFrac($('quizInput').value);
+        if(!pf){ $('quizFeedback').innerHTML = '<div class="result">Введите дробь a/b.</div>'; return; }
+        user = pf; ok = eqFrac(pf, q.frac);
+      } else {
+        const grid = $('quizBlock').querySelector('.grid-4');
+        if(!grid){ $('quizFeedback').innerHTML = '<div class="result">Ошибка: варианты не найдены.</div>'; return; }
+        const sel = grid.querySelector('.choice.selected');
+        if(!sel){ $('quizFeedback').innerHTML = '<div class="result">Выберите картинку.</div>'; return; }
+        const idx = +sel.dataset.idx; user = q.choices[idx]; ok = eqFrac(user, q.frac);
+      }
+      quiz.answers.push({q:q, user:user, ok:ok});
+      if(ok) quiz.correct++;
+      $('correctCount').textContent = String(quiz.correct);
+      $('quizFeedback').innerHTML = ok ? '<div class="result"><strong style="color:green">Правильно</strong></div>' : '<div class="result"><strong style="color:red">Неправильно</strong></div>';
+      quiz.idx++;
+      if(quiz.idx >= quiz.questions.length) finishQuiz();
+      else setTimeout(()=>{ $('quizFeedback').innerHTML=''; showQuiz(); }, 700);
+    });
+
+    $('skipAnswer').addEventListener('click', ()=>{
+      quiz.answers.push({q:quiz.questions[quiz.idx], user:null, ok:false});
+      quiz.idx++;
+      if(quiz.idx >= quiz.questions.length) finishQuiz();
+      else showQuiz();
+    });
+
+    function finishQuiz(){
+      $('quizArea').classList.add('hidden'); $('quizResult').classList.remove('hidden');
+      $('finalScore').textContent = String(quiz.correct);
+      const mistakes = $('mistakes'); clear(mistakes);
+      quiz.answers.forEach((a, idx)=>{
+        if(!a.ok){
+          const block = document.createElement('div'); block.className='area'; block.style.marginTop='8px';
+          const q = a.q; const qnum = idx+1;
+          if(q.kind === 'imgToFrac'){
+            const wrap = document.createElement('div'); wrap.style.width='220px'; wrap.style.height='160px';
+            render(wrap, q.imgType, q.frac.d, q.frac.n, $('fillColor').value, 220, false);
+            block.innerHTML = `<strong>Вопрос ${qnum}.</strong> Правильный ответ: ${q.frac.n}/${q.frac.d}.`;
+            block.appendChild(wrap);
+            if(a.user) block.innerHTML += `<div>Вы ответили: ${a.user.n}/${a.user.d}</div>`; else block.innerHTML += `<div>Вы пропустили вопрос.</div>`;
+            block.innerHTML += `<div class="small-muted">Объяснение: выделено ${q.frac.n} из ${q.frac.d} равных ${rusPlural(q.frac.d, ['части','частей','частей'])}.</div>`;
+          } else {
+            block.innerHTML = `<strong>Вопрос ${qnum}.</strong> Нужно было выбрать картинку для дроби ${q.frac.n}/${q.frac.d}.<br>`;
+            const wrap = document.createElement('div'); wrap.className='grid-4'; wrap.style.marginTop='8px';
+            q.choices.forEach(ch=>{
+              const card = document.createElement('div'); card.style.border='1px solid #fff1e0'; card.style.padding='6px';
+              const iw = document.createElement('div'); iw.style.width='160px'; iw.style.height='110px';
+              render(iw, q.imgType, ch.d, ch.n, $('fillColor').value, 160, false);
+              card.appendChild(iw);
+              card.innerHTML += `<div style="margin-top:6px">Дробь: ${ch.n}/${ch.d} ${eqFrac(ch,q.frac)?'<strong style="color:green"> — правильно</strong>':''}</div>`;
+              wrap.appendChild(card);
+            });
+            block.appendChild(wrap);
+            if(a.user) block.innerHTML += `<div style="margin-top:8px">Вы выбрали: ${a.user.n}/${a.user.d}</div>`; else block.innerHTML += `<div style="margin-top:8px">Вы пропустили вопрос.</div>`;
+            block.innerHTML += `<div class="small-muted" style="margin-top:6px">Объяснение: выберите картинку, где выделено ${q.frac.n} из ${q.frac.d} равных частей.</div>`;
+          }
+          mistakes.appendChild(block);
+        }
+      });
+    }
+
+    $('retake').addEventListener('click', startQuiz);
+    $('resetQuiz').addEventListener('click', ()=> { quiz = {questions:[], idx:0, correct:0, answers:[]}; $('quizArea').classList.add('hidden'); $('quizResult').classList.add('hidden'); $('quizFeedback').innerHTML=''; $('correctCount').textContent='0'; });
+
+    // Navigation wiring
+    function setActiveSection(name){
+      ['sectionExplain','sectionExamples','sectionQuiz'].forEach(id => $(id).classList.add('hidden'));
+      ['navExplain','navExamples','navQuiz'].forEach(id => $(id).classList.remove('active'));
+      ['tabExplain','tabExamples','tabQuiz'].forEach(id => $(id).classList.remove('active'));
+      if(name === 'explain'){ $('sectionExplain').classList.remove('hidden'); $('navExplain').classList.add('active'); $('tabExplain').classList.add('active'); }
+      if(name === 'examples'){ $('sectionExamples').classList.remove('hidden'); $('navExamples').classList.add('active'); $('tabExamples').classList.add('active'); }
+      if(name === 'quiz'){ $('sectionQuiz').classList.remove('hidden'); $('navQuiz').classList.add('active'); $('tabQuiz').classList.add('active'); }
+    }
+    $('navExplain').addEventListener('click', ()=> setActiveSection('explain'));
+    $('navExamples').addEventListener('click', ()=> setActiveSection('examples'));
+    $('navQuiz').addEventListener('click', ()=> setActiveSection('quiz'));
+    $('tabExplain').addEventListener('click', ()=> setActiveSection('explain'));
+    $('tabExamples').addEventListener('click', ()=> setActiveSection('examples'));
+    $('tabQuiz').addEventListener('click', ()=> setActiveSection('quiz'));
+
+    // initial render
+    setActiveSection('explain');
+    render($('explainSvg'), $('explainImgType').value || $('defaultImgType').value, 2, 1, $('fillColor').value, $('svgSize').value, true);
+  });
+  </script>
+</body>
+</html>
